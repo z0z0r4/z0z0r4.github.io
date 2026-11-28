@@ -15,11 +15,6 @@ sponsor:
 
 <!-- more -->
 
-> TL;DR
->
-> Meta 在 2022 年发布了 SSCD，为图片创建指纹以供拷贝检测。它将来自同一张原图的处理后图片，都嵌入到原图的向量附近，同时将不相干的图片尽可能分开。这样直接计算两图的余弦相似度，就可以判断是否是原图。
-
-论文是 [A Self-Supervised Descriptor for Image Copy Detection](https://arxiv.org/abs/2202.10261)，仓库在 [facebookresearch/sscd-copy-detection](https://github.com/facebookresearch/sscd-copy-detection)
 
 我一直希望有办法能够有更好的办法，能够为网上各地散落的二次元插画找到来源，尝试了多种不同的方法都不满意，这个月偶然发现了有 SSCD 这个模型，尝试之后发现效果非常好，于是决定连夜“上手体验”。
 
@@ -29,11 +24,13 @@ sponsor:
 >
 > [trace.moe](https://trace.moe) 用的是 LireSolr，虽然不同但是也同样鲁棒性很低
 
+> 如果你只想跳过 SSCD 模型~~深度学习课程作业报告~~的部分，直接前往 [true hero](#true-hero)
+
 ---
 
 之前尝试过的方式如下：
 
-> WIP，不完善未验证，是好几年前的事情了，可能实际有效但是方法不对
+> 不完善未验证，是好几年前的事情了。可能实际很合适，但是我的打开方式不对
 
 ### SIFT / ORB
 
@@ -45,7 +42,7 @@ sponsor:
 
 ### ResNet / EfficientNet / MobileNet
 
-常见有很多这些预训练模型，但是它们都专注于分类任务，生成的嵌入向量并不怎么具有*相同图片变换后余弦相似度高*或者类似度量方式的特性。
+常见有很多这些预训练模型，但是它们都专注于分类任务，生成的嵌入向量并不很好具有*相同图片变换后余弦相似度高*或者类似特性。
 
 ### CLIP / DINO
 
@@ -55,13 +52,20 @@ sponsor:
 
 ## SSCD
 
+> TL;DR
+>
+> Meta 在 2022 年发布了 SSCD，为图片创建指纹以供拷贝检测。它将来自同一张原图的处理后图片，都嵌入到原图的向量附近，同时将不相干的图片尽可能分开。这样直接计算两图的余弦相似度，就可以判断是否是原图。
+
+论文是 [A Self-Supervised Descriptor for Image Copy Detection](https://arxiv.org/abs/2202.10261)，仓库在 [facebookresearch/sscd-copy-detection](https://github.com/facebookresearch/sscd-copy-detection)
+
+
 > 我还没去找有没有在此之后或者类似的方向的论文，就使用 SSCD 了。
 
 ### SSCD 的结构
 
 ![SSCD cover](/images/true-hero/SSCD-cover.png)
 
-如图所示，骨干 Meta 选用 ResNet50，后续如下，总参数量约为 **24.56M**。
+如官方仓库 README 内头图所示，骨干选用 ResNet50，后续如下，总参数量约为 **24.56M**。
 
 | 模块名称 | 组件类型 | 关键参数 / 形状 | 功能说明 |
 | --- | --- | --- | --- |
@@ -358,3 +362,29 @@ $w_{\text{cov}}$ 的大小决定多重视有效维度，在控制有效维度提
 对于我的需求，我们只需要保证 Top-k 内有正样本即可，用户可以自行比对，不需要保证Top-1。如果是裁剪单个角色这种情况，还能接受。但是对于裁剪剩下角色脸部的话，显然无法保证了。
 
 总体来说是大获成功的。
+
+## true hero
+
+> Who's the real heroes?
+>
+> You're not the real heroes. I'm the real hero. I'm the real hero.
+
+花了几天时间搓了一个可用的 Demo，取名叫 *true hero*（Github 上面撞名的太多了=-=，出此下策）
+
+Github 项目在 <https://github.com/the-true-hero>，专门开了个组织放这个。
+
+模型很小所以吞吐量足够高，基本上耗时都在硬盘 IO 还有图片解码上，用 CPU 或者笔记本的 1650 就轻松到瓶颈了（何况我存图片的地方还是机械盘...），显然抓取图片的网络带宽才是关键。
+
+![demo](/images/true-hero/demo.png)
+
+我暂时没有设备也没有数据源去实际部署，README 和各种配置文件也是 AI 写的，不保证可靠性，大概是暂时就此作罢了。
+
+## END
+
+之所以想要做这个，还是因为网上找不到 saucenao 之类的网站的，都是黑盒（当然可能是我没搜到），想要研究~~自主可控~~，并且裁剪后确实效果不佳吧。
+
+此外还有致敬 [@soutubot](soutubot.moe) 的因素，大佬的格局和坚持令人敬佩 orz。看到这点以后，也是一直没放弃这个 Idea
+
+以及感谢 [HyacinthHaru](https://github.com/HyacinthHaru) 开发的 [the-true-hero/frontend](https://github.com/the-true-hero/frontend)，前端苦手进行一个膜拜
+
+我的了解还不多，如果有其他想法意见，请在下方评论区留言吧
